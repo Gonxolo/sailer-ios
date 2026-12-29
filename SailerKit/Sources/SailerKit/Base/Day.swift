@@ -49,12 +49,6 @@ public struct Day: Hashable, Comparable, Sendable, Codable, CustomStringConverti
     public var monday: Day { self + (1 - weekday) }
     public var firstOfMonth: Day { Day(year, month, 1) }
 
-    /// The week of the year, as ISO 8601 counts them.
-    public var week: Int {
-        let thursday = monday + 3
-        return (thursday.number - Day(thursday.year, 1, 1).number) / 7 + 1
-    }
-
     /// The same day `count` months later, or that month's last one.
     public func adding(months count: Int) -> Day {
         let index = year * 12 + month - 1 + count

@@ -93,7 +93,6 @@
 "calendar_summary_title" = "Upcoming events";
 "calendar_summary_legend" = "Only manually added events are shown, leaving out schedules and holidays";
 "calendar_empty" = "There are no events in the calendar";
-"calendar_week_title" = "Week %1$d · %2$@";
 "calendar_day_pattern" = "EEEE, MMMM d";
 "calendar_more_one" = "+%d more";
 "calendar_more_other" = "+%d more";

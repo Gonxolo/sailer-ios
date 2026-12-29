@@ -76,7 +76,7 @@ private struct CalendarContent: View {
     }
 
     @ViewBuilder private var period: some View {
-        let title = Texts.dates.period(calendar.mode, calendar.day, summary: tr("calendar_summary_title")) { tr("calendar_week_title", $0, $1) }
+        let title = Texts.dates.period(calendar.mode, calendar.day, summary: tr("calendar_summary_title"))
         HStack(spacing: 0) {
             if calendar.mode == .summary { Text(title).font(.headline).padding(.leading, 16); Spacer() } else {
                 Button { calendar.move(-1) } label: { Image(systemName: "chevron.left").tappable() }.accessibilityLabel(tr("calendar_previous"))

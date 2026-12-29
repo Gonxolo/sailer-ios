@@ -85,8 +85,6 @@ final class CalendarTest: XCTestCase {
 
     func testDays() {
         XCTAssertEqual(4, Day(2026, 12, 24).weekday)
-        XCTAssertEqual(52, Day(2026, 12, 24).week)
-        XCTAssertEqual(1, Day(2025, 12, 29).week)
         XCTAssertEqual(Day(2026, 2, 28), Day(2026, 1, 31).adding(months: 1))
         XCTAssertNil(Day(checked: 2026, 2, 30))
     }

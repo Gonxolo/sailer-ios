@@ -269,12 +269,12 @@ public struct DateTexts: Sendable {
 
     private func year(_ day: Day) -> String { day.year == today.year ? "" : " \(day.year)" }
 
-    /// What `mode` shows around `day`; `week` is given its number and its days.
-    public func period(_ mode: CalendarAddress.Mode, _ day: Day, summary: String, week: (Int, String) -> String) -> String {
+    /// What `mode` shows around `day`.
+    public func period(_ mode: CalendarAddress.Mode, _ day: Day, summary: String) -> String {
         switch mode {
         case .summary: summary
         case .day: full(day)
-        case .week: week(day.week, range(day.monday, day.monday + 6)) + year(day)
+        case .week: range(day.monday, day.monday + 6) + year(day)
         case .threeDays: range(day, day + 2) + year(day)
         case .agenda: range(day, day + (CalendarModel.agendaDays - 1)) + year(day)
         case .month: month(day)
