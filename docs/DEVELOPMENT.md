@@ -27,7 +27,9 @@ form; `SiteClient` borrows its cookies.
 ## Trying it with a real account
 
 Use the scheme **Sailer (sólo lectura)**. Its native pages can't send anything but
-downloads; the web pages still can. It installs beside the normal app.
+downloads; the web pages still can. It installs beside the normal app, as
+"Sailer Lectura". Debug builds (scheme **Sailer**) are an app of their own too,
+"Sailer Debug" (`cl.erz.sailer.debug`); the release build is `cl.erz.sailer`.
 
 ## Tests
 

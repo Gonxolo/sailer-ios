@@ -14,6 +14,7 @@ settings:
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
+    APP_DISPLAY_NAME: Sailer
 configs: { Debug: debug, ReadOnly: debug, Release: release }
 targets:
   Sailer:
@@ -32,15 +33,20 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
         ENABLE_USER_SCRIPT_SANDBOXING: YES
       configs:
+        # Its own app, so that it installs next to the published one.
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: cl.erz.sailer.debug
+          APP_DISPLAY_NAME: Sailer Debug
         # Its native pages can't send anything but downloads, to try them with a real
         # account. The web pages still can.
         ReadOnly:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG READ_ONLY
           PRODUCT_BUNDLE_IDENTIFIER: cl.erz.sailer.readonly
+          APP_DISPLAY_NAME: Sailer Lectura
     info:
       path: Sailer/Resources/Info.plist
       properties:
-        CFBundleDisplayName: Sailer
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [es, en]
