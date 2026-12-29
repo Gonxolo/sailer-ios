@@ -15,6 +15,11 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
     APP_DISPLAY_NAME: Sailer
+    # How "Abrir en Sailer" opens the app: each has its own, as its name.
+    APP_SCHEME: sailer
+  configs:
+    Debug: { APP_DISPLAY_NAME: Sailer Debug, APP_SCHEME: sailer-debug }
+    ReadOnly: { APP_DISPLAY_NAME: Sailer Lectura, APP_SCHEME: sailer-readonly }
 configs: { Debug: debug, ReadOnly: debug, Release: release }
 targets:
   Sailer:
@@ -24,6 +29,7 @@ targets:
     dependencies:
       - package: SailerKit
       - package: SwiftDraw
+      - target: OpenInSailer
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cl.erz.sailer
@@ -36,13 +42,11 @@ targets:
         # Its own app, so that it installs next to the published one.
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: cl.erz.sailer.debug
-          APP_DISPLAY_NAME: Sailer Debug
         # Its native pages can't send anything but downloads, to try them with a real
         # account. The web pages still can.
         ReadOnly:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG READ_ONLY
           PRODUCT_BUNDLE_IDENTIFIER: cl.erz.sailer.readonly
-          APP_DISPLAY_NAME: Sailer Lectura
     info:
       path: Sailer/Resources/Info.plist
       properties:
@@ -51,11 +55,41 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [es, en]
         NSCameraUsageDescription: Para escanear los códigos QR de asistencia.
+        CFBundleURLTypes: [{ CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER), CFBundleURLSchemes: [$(APP_SCHEME)] }]
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: { UIColorName: LaunchBackground }
         UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  # "Abrir en Sailer", in the share sheet of any link.
+  OpenInSailer:
+    type: app-extension
+    platform: iOS
+    sources: [OpenInSailer]
+    dependencies: [{ package: SailerKit }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cl.erz.sailer.open
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        APPLICATION_EXTENSION_API_ONLY: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+      configs:
+        Debug: { PRODUCT_BUNDLE_IDENTIFIER: cl.erz.sailer.debug.open }
+        ReadOnly: { PRODUCT_BUNDLE_IDENTIFIER: cl.erz.sailer.readonly.open }
+    info:
+      path: OpenInSailer/Info.plist
+      properties:
+        CFBundleDisplayName: Abrir en $(APP_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [es, en]
+        SailerScheme: $(APP_SCHEME)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ui-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).OpenViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule: { NSExtensionActivationSupportsWebURLWithMaxCount: 1 }
   SailerKitTests:
     type: bundle.unit-test
     platform: iOS

@@ -45,6 +45,34 @@ public enum SiteRoutes {
         return !webOnly.matches(([segments[at]] + rest).joined(separator: "/"))
     }
 
+    /// `link`, from another app, as this one opens it; nil if it isn't the site's.
+    public static func fromOutside(_ link: String) -> String? {
+        guard let found = outside.find(link.trimmed) else { return nil }
+        let rest = found[1]
+        // Signing in is the app's own business: whoever follows this wants the site.
+        if rest.before("#").before("?").withoutTrailingSlash == "/login" { return home }
+        return home + rest.without(prefix: "/")
+    }
+
+    private static let outside = Pattern("^https?://(?:www\\.)?u-cursos\\.cl(?::\\d+)?((?:[/?#].*)?)$", .caseInsensitive)
+
+    /// What the share sheet's button opens the app with, as iOS gives it no other
+    /// way to: `scheme` is the app's own, and `link` goes inside.
+    public static func handover(_ link: String, scheme: String) -> URL? {
+        var parts = URLComponents()
+        (parts.scheme, parts.host) = (scheme, "open")
+        parts.queryItems = [URLQueryItem(name: "url", value: link)]
+        // A + in the query would be a space for some.
+        parts.percentEncodedQuery = parts.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        return parts.url
+    }
+
+    /// The site's address in what `handover` made; nil for anything else, as any app can open this one.
+    public static func handedOver(_ url: URL) -> String? {
+        guard url.host == "open", let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        return parts.queryItems?.first { $0.name == "url" }?.value.flatMap(fromOutside)
+    }
+
     /// The path of an https u-cursos.cl address, nil for anything else.
     static func path(_ url: String) -> String? {
         guard let parts = SiteURL.parts(url), parts.scheme == "https", parts.host == "www.u-cursos.cl" || parts.host == "u-cursos.cl" else { return nil }

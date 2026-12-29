@@ -69,6 +69,8 @@ final class AppModel {
     @ObservationIgnored private var wantsMenu = false
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored private var entered: Date?
+    /// A link from another app, waiting for the site to be there.
+    @ObservationIgnored private var pendingLink: String?
 
     init() {
         #if READ_ONLY
@@ -130,7 +132,11 @@ final class AppModel {
         case .ready(let url):
             entered = Date()
             sessions += 1
-            if isFirst { show(url) }
+            if isFirst {
+                show(url)
+                if let link = pendingLink { open(link) }
+                pendingLink = nil
+            }
             await web.readMenu()
         case .offline: if isFirst { root = .offline } else {
             say(tr("page_error_network"))
@@ -147,6 +153,7 @@ final class AppModel {
         let link = menu?.actions.first(where: \.isLogout)?.href
         Credentials.clear()
         (menu, path, cover, isMenuOpen, root, entered) = (nil, [], nil, false, .loading, nil)
+        pendingLink = nil
         groupIcons = [:]
         UserDefaults.standard.removeObject(forKey: Self.iconsKey)
         try? FileManager.default.removeItem(at: Self.menuFile)
@@ -247,6 +254,20 @@ final class AppModel {
     /// `link`, once confirmed if it needs to be.
     func open(_ link: Link) {
         if link.isDownload { startDownload(link.url, link.post) } else if let post = link.post { path.append(.page(link.url, post)) } else { open(link.url) }
+    }
+
+    /// Opens what the share sheet's button sent (`OpenInSailer`), or keeps it until there's a session.
+    func openShared(_ url: URL) {
+        guard let link = SiteRoutes.handedOver(url) else { return }
+        let isHome = link == SiteRoutes.home
+        switch root {
+        case .page where phase == .home, .web where phase == .home:
+            (cover, isMenuOpen, download) = (nil, false, nil)
+            if isHome { show(link) } else { open(link) }
+        default:
+            pendingLink = isHome ? nil : link
+            if phase == .home, case .offline = root { goHome() }
+        }
     }
 
     func openWeb(_ url: String) { path.append(.web(url)) }

@@ -4,6 +4,7 @@ DerivedData/
 xcuserdata/
 *.xcodeproj
 Sailer/Resources/Info.plist
+OpenInSailer/Info.plist
 *.ipa
 *.mobileprovision
 *.p8

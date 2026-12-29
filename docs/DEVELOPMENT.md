@@ -17,8 +17,14 @@ reference, and its `docs/DEVELOPMENT.md` explains the site's quirks.
 - **`Sailer/`**: the SwiftUI app.
   - `App/` sign-in and session (`SiteWeb`), navigation (`AppModel`), Keychain.
   - `Look/`, `Page/`, `Calendar/`, `Screens/` the views.
+- **`OpenInSailer/`**: the share sheet's "Abrir en Sailer" (an action extension). iOS
+  only opens links in an app the website itself names, and U-Cursos doesn't name
+  Sailer. The button shows for any web link, as iOS can't filter them by site, and
+  opens the app through its own scheme (`sailer://open?url=…`). iOS has no public
+  way for an action to open its app: it goes through the responder chain, and
+  if that ever stops working the button says so and offers to copy the link.
 - **`project.yml`**: the Xcode project, for [XcodeGen](https://github.com/yonaskolb/XcodeGen).
-  Run `xcodegen` after adding files; `Sailer.xcodeproj` and `Info.plist` are
+  Run `xcodegen` after adding files; `Sailer.xcodeproj` and each `Info.plist` are
   generated.
 
 The session belongs to a hidden `WKWebView`, which signs in with the site's own
@@ -49,11 +55,14 @@ Written on Linux, without Xcode:
 - `Sailer/` type-checks against hand-written declarations of the Apple frameworks
   and SwiftDraw. That finds wrong names and types in Sailer's own code, but not a
   wrong idea of an Apple API. Expect some errors in the first Xcode build.
+- `OpenInSailer/` has only been checked for syntax, not against those declarations.
+  XcodeGen makes the project with it embedded in the app.
 - Nothing has been seen on a screen, and no request has been made to the site.
 
 To try first, as they depend most on how iOS behaves: signing in and recovering
 an expired session; swiping back from a page; long forum threads; sending a form
-with files; the QR scanner; changing the icon with the theme.
+with files; the QR scanner; "Abrir en Sailer" from Safari and WhatsApp, with the
+app closed, open and signed out; changing the icon with the theme.
 
 ## Differences from Android
 

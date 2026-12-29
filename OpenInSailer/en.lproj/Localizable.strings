@@ -1,0 +1,4 @@
+"open_not_site" = "This isn't a U-Cursos link.";
+"open_failed" = "Couldn't open Sailer. Copy the link to open it elsewhere.";
+"open_copy" = "Copy link";
+"open_close" = "Close";

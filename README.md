@@ -22,6 +22,7 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#whats-been-checked).
 - Attendance: your own chart and, for whoever takes the roll, the list and a QR
   scanner.
 - Previews of images, PDFs and compressed files.
+- "Open in Sailer" in the share sheet, for links to the site from other apps.
 - Themes Ralsei, UCursos+, Classic and Cobalt2, light or dark, with matching app
   icons. Spanish and English.
 

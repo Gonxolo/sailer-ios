@@ -33,6 +33,7 @@ struct RootView: View {
         // in the window: WebKit slows down the scripts of the ones that aren't.
         .background { HiddenWebView(webView: app.web.webView).frame(width: 390, height: 700).opacity(0.01).allowsHitTesting(false).accessibilityHidden(true) }
         .overlay(alignment: .bottom) { ToastView() }
+        .onOpenURL { app.openShared($0) }
         .task { await app.start() }
     }
 }
