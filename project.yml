@@ -1,0 +1,67 @@
+# The Xcode project, made with XcodeGen: `xcodegen` writes Sailer.xcodeproj.
+name: Sailer
+options:
+  bundleIdPrefix: cl.erz
+  deploymentTarget: { iOS: "17.0" }
+  developmentLanguage: es
+  createIntermediateGroups: true
+packages:
+  SailerKit: { path: SailerKit }
+  SwiftDraw: { url: https://github.com/swhitty/SwiftDraw, exactVersion: 0.31.0 }
+settings:
+  base:
+    SWIFT_VERSION: "5"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+configs: { Debug: debug, ReadOnly: debug, Release: release }
+targets:
+  Sailer:
+    type: application
+    platform: iOS
+    sources: [Sailer]
+    dependencies:
+      - package: SailerKit
+      - package: SwiftDraw
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cl.erz.sailer
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+      configs:
+        # Its native pages can't send anything but downloads, to try them with a real
+        # account. The web pages still can.
+        ReadOnly:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG READ_ONLY
+          PRODUCT_BUNDLE_IDENTIFIER: cl.erz.sailer.readonly
+    info:
+      path: Sailer/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Sailer
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [es, en]
+        NSCameraUsageDescription: Para escanear los códigos QR de asistencia.
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: { UIColorName: LaunchBackground }
+        UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  SailerKitTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [SailerKit/Tests/SailerKitTests]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES } }
+    dependencies: [{ package: SailerKit }]
+schemes:
+  Sailer:
+    build: { targets: { Sailer: all, SailerKitTests: [test] } }
+    run: { config: Debug }
+    test: { config: Debug, targets: [SailerKitTests] }
+    archive: { config: Release }
+  Sailer (sólo lectura):
+    build: { targets: { Sailer: [run] } }
+    run: { config: ReadOnly }

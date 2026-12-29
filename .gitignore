@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcodeproj
+Sailer/Resources/Info.plist
+*.ipa
+*.mobileprovision
+*.p8
+*.p12

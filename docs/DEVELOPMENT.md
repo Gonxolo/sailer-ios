@@ -1,0 +1,60 @@
+# Sailer for iPhone — development
+
+A port of the Android app. Where both do the same thing, the Android code is the
+reference, and its `docs/DEVELOPMENT.md` explains the site's quirks.
+
+## Layout
+
+- **`SailerKit/`**: a Swift package with everything that isn't a screen. It only
+  uses Foundation and SwiftSoup, so it builds and is tested on Linux too.
+  - `Base/` dates, the site's encoding, URLs, regular expressions.
+  - `Page/` HTML to `SitePage` (`PageParser`), forms, rosters, charts, and
+    `SiteRoutes`: whether an address is native, a download or a web page.
+  - `Site/` requests (`SiteClient`), the menu, scripts for the web pages.
+  - `Calendar/` iCal, repetitions, the month page.
+  - `Look/` themes and colors.
+  - `Model/` what each screen holds and does, without the screen.
+- **`Sailer/`**: the SwiftUI app.
+  - `App/` sign-in and session (`SiteWeb`), navigation (`AppModel`), Keychain.
+  - `Look/`, `Page/`, `Calendar/`, `Screens/` the views.
+- **`project.yml`**: the Xcode project, for [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+  Run `xcodegen` after adding files; `Sailer.xcodeproj` and `Info.plist` are
+  generated.
+
+The session belongs to a hidden `WKWebView`, which signs in with the site's own
+form; `SiteClient` borrows its cookies.
+
+## Trying it with a real account
+
+Use the scheme **Sailer (sólo lectura)**. Its native pages can't send anything but
+downloads; the web pages still can. It installs beside the normal app.
+
+## Tests
+
+In Xcode, ⌘U. Without a Mac:
+
+```sh
+docker run --rm -v "$PWD:/src" -w /src/SailerKit swift:6.1 swift test --scratch-path /tmp/build
+```
+
+The tests' pages are made up. **Never add real pages: they carry people's data.**
+
+## What's been checked
+
+Written on Linux, without Xcode:
+
+- `SailerKit` builds, and its tests pass, on Linux. They haven't run on iOS.
+- `Sailer/` type-checks against hand-written declarations of the Apple frameworks
+  and SwiftDraw. That finds wrong names and types in Sailer's own code, but not a
+  wrong idea of an Apple API. Expect some errors in the first Xcode build.
+- Nothing has been seen on a screen, and no request has been made to the site.
+
+To try first, as they depend most on how iOS behaves: signing in and recovering
+an expired session; swiping back from a page; long forum threads; sending a form
+with files; the QR scanner; changing the icon with the theme.
+
+## Differences from Android
+
+- Logos of services are shown as letters and colors.
+- Two theme colors are low in contrast, copied from Android as they are: white on
+  Ralsei light's rose (about 2.0:1) and UCursos+ light's accent text (2.2:1).
