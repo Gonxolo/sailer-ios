@@ -74,7 +74,7 @@ struct PageScreen: View {
     @ViewBuilder private var mainButton: some View {
         if let link = page.mainAction, page.roster?.isChanged != true {
             Button { open(link) } label: {
-                Label(link.label, systemImage: link.isDownload ? "arrow.down.to.line" : "plus").font(.subheadline.weight(.semibold)).padding(.horizontal, 20).frame(minHeight: 52)
+                Label(link.label, systemImage: link.isDownload || SiteRoutes.isDownload(link.url) ? "arrow.down.to.line" : "plus").font(.subheadline.weight(.semibold)).padding(.horizontal, 20).frame(minHeight: 52)
                     .foregroundStyle(Color(palette.onAccent)).background(Color(palette.accent), in: Capsule()).shadow(color: .black.opacity(0.25), radius: 8, y: 3)
             }
             .padding(16)
@@ -244,7 +244,7 @@ private struct CommentSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField(entry.comment?.label ?? "", text: $text, axis: .vertical).lineLimit(3...8).focused($isFocused)
+                TextField(entry.comment?.hint ?? "", text: $text, axis: .vertical).lineLimit(3...8).focused($isFocused)
                 if let check = entry.isCommentVisible { Toggle(check.label, isOn: $isVisible) }
             }
             .scrollContentBackground(.hidden)
@@ -253,7 +253,7 @@ private struct CommentSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(tr("cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(tr("roster_comment_done")) {
-                        if let comment = entry.comment { page.roster?[.text(comment)] = text }
+                        if let comment = entry.comment { page.roster?[.text(comment)] = text.trimmingCharacters(in: .whitespacesAndNewlines) }
                         if let check = entry.isCommentVisible { page.roster?[.check(check)] = isVisible ? check.value : "" }
                         dismiss()
                     }
