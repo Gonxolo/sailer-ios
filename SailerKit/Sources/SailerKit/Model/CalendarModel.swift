@@ -19,6 +19,7 @@ public final class CalendarModel {
     public private(set) var hiddenKinds: Set<String>
 
     public private(set) var events: [CalendarEvent] = []
+    public private(set) var semesterWeeks = SemesterWeeks([])
     public private(set) var isLoaded = false
     public private(set) var isLoading = false
     public private(set) var failure: String?
@@ -87,6 +88,7 @@ public final class CalendarModel {
             if event.source == calendar.name { event.source = nil }
             return event
         }
+        semesterWeeks = SemesterWeeks(events)
         name = isPersonal ? nil : calendar.name.map { Self.code.replace($0, "") }
         isLoaded = true
     }
@@ -269,12 +271,12 @@ public struct DateTexts: Sendable {
 
     private func year(_ day: Day) -> String { day.year == today.year ? "" : " \(day.year)" }
 
-    /// What `mode` shows around `day`.
-    public func period(_ mode: CalendarAddress.Mode, _ day: Day, summary: String) -> String {
+    /// What `mode` shows around `day`; `week` can add to a week's days.
+    public func period(_ mode: CalendarAddress.Mode, _ day: Day, summary: String, week: (String) -> String = { $0 }) -> String {
         switch mode {
         case .summary: summary
         case .day: full(day)
-        case .week: range(day.monday, day.monday + 6) + year(day)
+        case .week: week(range(day.monday, day.monday + 6) + year(day))
         case .threeDays: range(day, day + 2) + year(day)
         case .agenda: range(day, day + (CalendarModel.agendaDays - 1)) + year(day)
         case .month: month(day)

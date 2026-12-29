@@ -83,6 +83,24 @@ final class CalendarTest: XCTestCase {
         XCTAssertEqual(8..<19, DayLayout.hours([], day, day))
     }
 
+    func testWeeksOfTheSemester() {
+        let start = Day(2026, 8, 3)
+        func block(_ day: Day, _ kind: String, _ course: String = "2026/2/AB1000/1") -> CalendarEvent {
+            CalendarEvent(id: "\(day)\(kind)\(course)", start: Moment(day, minute: 600), end: Moment(day, minute: 720), isAllDay: false, kind: kind, title: "Curso", url: "https://www.u-cursos.cl/ingenieria/\(course)/")
+        }
+        // 17 weeks, two of them breaks, then two of exams; summer starts in the last one.
+        let spring = (0...16).filter { $0 != 6 && $0 != 12 }.map { block(start + ($0 * 7 + 1), "Cátedra") }
+            + [block(start + 35, "Control"), block(start + 119, "Examen"), block(start + 126, "Examen")]
+        let summer = (18...23).map { block(start + $0 * 7, "Cátedra", "2026/3/CD2000/1") }
+        let weeks = SemesterWeeks(spring + summer)
+        XCTAssertEqual([nil, 1, 6, nil, 7, 15, nil, 1, 6, nil], [-1, 0, 5, 6, 7, 16, 17, 18, 23, 24].map { weeks.number(of: start + $0 * 7) })
+        XCTAssertEqual(6, weeks.number(of: start + 41))
+        // Another course's classes count too, up to 15 weeks; a lone exam doesn't.
+        let both = SemesterWeeks(spring + (0...19).map { block(start + $0 * 7, "Cátedra", "2026/2/EF3000/1") })
+        XCTAssertEqual([7, 15, nil], [6, 14, 15].map { both.number(of: start + $0 * 7) })
+        XCTAssertNil(SemesterWeeks([block(start, "Examen")]).number(of: start))
+    }
+
     func testDays() {
         XCTAssertEqual(4, Day(2026, 12, 24).weekday)
         XCTAssertEqual(Day(2026, 2, 28), Day(2026, 1, 31).adding(months: 1))

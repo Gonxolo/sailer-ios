@@ -332,6 +332,7 @@ final class CalendarModelTest: XCTestCase {
         XCTAssertEqual("Jueves 24 de diciembre", texts.full(Day(2026, 12, 24)))
         XCTAssertEqual("Viernes 1 de enero 2027", texts.full(Day(2027, 1, 1)))
         XCTAssertEqual("21 dic – 27 dic", texts.period(.week, Day(2026, 12, 24), summary: ""))
+        XCTAssertEqual("Semana 2 · 21 dic – 27 dic", texts.period(.week, Day(2026, 12, 24), summary: "") { "Semana 2 · \($0)" })
         XCTAssertEqual("Diciembre 2026", texts.month(Day(2026, 12, 24)))
         XCTAssertEqual("Jue", texts.weekday(Day(2026, 12, 24)))
     }

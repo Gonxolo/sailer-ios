@@ -93,6 +93,7 @@
 "calendar_summary_title" = "Próximos eventos";
 "calendar_summary_legend" = "Se muestran sólo eventos agregados manualmente, dejando fuera horarios y feriados";
 "calendar_empty" = "No hay eventos en el calendario";
+"calendar_week_title" = "Semana %1$d · %2$@";
 "calendar_day_pattern" = "EEEE d 'de' MMMM";
 "calendar_more_one" = "+%d más";
 "calendar_more_other" = "+%d más";
