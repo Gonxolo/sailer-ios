@@ -295,6 +295,38 @@ final class CalendarModelTest: XCTestCase {
         XCTAssertEqual(base + "mes?fecha=2026-06-04", calendar.webURL)
     }
 
+    func testSwipingThroughPeriods() {
+        let calendar = model("semana?fecha=2026-12-30")
+        let first = calendar.page
+        calendar.select(page: first + 1)
+        XCTAssertEqual(Day(2027, 1, 6), calendar.day)
+        XCTAssertEqual(Day(2026, 12, 23), calendar.day(at: first - 1))
+        // The week before slides; one far away takes the page's place.
+        calendar.go(to: Day(2026, 12, 29))
+        XCTAssertEqual(first, calendar.page)
+        XCTAssertEqual(Day(2027, 1, 5), calendar.day(at: first + 1))
+        calendar.go(to: Day(2027, 3, 31))
+        XCTAssertEqual(first, calendar.page)
+        XCTAssertEqual(Day(2027, 3, 31), calendar.day)
+
+        // A short month doesn't change the day of the ones after it.
+        calendar.show(.month)
+        calendar.move(1)
+        XCTAssertEqual(Day(2027, 4, 30), calendar.day)
+        calendar.move(1)
+        XCTAssertEqual(Day(2027, 5, 31), calendar.day)
+
+        calendar.show(.threeDays)
+        calendar.move(-1)
+        XCTAssertEqual(Day(2027, 5, 28), calendar.day)
+        let page = calendar.page
+        calendar.go(to: Day(2027, 5, 29))
+        XCTAssertEqual(page, calendar.page)
+        XCTAssertEqual([29, 30, 31], calendar.days.map(\.day))
+        calendar.select(page: CalendarModel.pages.upperBound + 1)
+        XCTAssertEqual(page, calendar.page)
+    }
+
     func testDatesAreWrittenInTheAppsLanguage() {
         let texts = DateTexts(Locale(identifier: "es"), dayPattern: "EEEE d 'de' MMMM", today: Day(2026, 12, 24))
         XCTAssertEqual("Jueves 24 de diciembre", texts.full(Day(2026, 12, 24)))

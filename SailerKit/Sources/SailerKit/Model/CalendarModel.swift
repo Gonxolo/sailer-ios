@@ -11,7 +11,9 @@ public final class CalendarModel {
     public let isPersonal: Bool
 
     public private(set) var mode: CalendarAddress.Mode
-    public var day: Day { didSet { needMonths() } }
+    public private(set) var day: Day { didSet { needMonths() } }
+    /// Each period is a page to swipe through: this is the one with `day`.
+    public private(set) var page = CalendarModel.pages.upperBound / 2
     /// This year's past events too, in the summary.
     public var showsPast = false
     public private(set) var hiddenKinds: Set<String>
@@ -23,6 +25,8 @@ public final class CalendarModel {
     /// What it's the calendar of, without its code.
     public private(set) var name: String?
 
+    /// The day a page was opened on, which the others are counted from.
+    private var anchor: (day: Day, page: Int)
     private var months: [Day: CalendarMonth] = [:]
     @ObservationIgnored private var asked: Set<Day> = []
     @ObservationIgnored private var changesSeen: Int?
@@ -38,7 +42,9 @@ public final class CalendarModel {
         base = address.base
         isPersonal = address.isPersonal
         mode = address.mode ?? defaults.string(forKey: Self.modeKey).flatMap(CalendarAddress.Mode.init) ?? .week
-        day = address.day ?? .today()
+        let day = address.day ?? .today()
+        self.day = day
+        anchor = (day, Self.pages.upperBound / 2)
         hiddenKinds = Set(defaults.stringArray(forKey: Self.hiddenKey) ?? [])
         self.client = client
         self.activity = activity
@@ -87,11 +93,14 @@ public final class CalendarModel {
 
     /// The site's month pages, for the holidays and links of what's on screen.
     private func needMonths() {
-        let around: [Day] = switch mode {
-        case .month: [day.adding(months: -1), day, day.adding(months: 1)]
-        case .summary: [.today()]
-        case .agenda: [day, day + (Self.agendaDays - 1)]
-        case .day, .threeDays, .week: [days.first ?? day, days.last ?? day]
+        // Those of the pages next to it too, so their holidays are there when they're seen.
+        let around: [Day] = mode == .summary ? [.today()] : (page - 1...page + 1).flatMap { page in
+            let day = day(at: page)
+            return switch mode {
+            case .month, .summary: [day]
+            case .agenda: [day, day + (Self.agendaDays - 1)]
+            case .day, .threeDays, .week: [days(from: day).first ?? day, days(from: day).last ?? day]
+            }
         }
         for month in Set(around.map(\.firstOfMonth)) where asked.insert(month).inserted {
             if months[month] == nil, let kept = try? Data(contentsOf: file("\(month).json")) { months[month] = try? JSONDecoder().decode(CalendarMonth.self, from: kept) }
@@ -115,24 +124,53 @@ public final class CalendarModel {
     // --- Moving around ---
 
     public func show(_ mode: CalendarAddress.Mode, _ day: Day? = nil) {
+        if mode == self.mode { return go(to: day ?? self.day) }
         self.mode = mode
         defaults.set(mode.rawValue, forKey: Self.modeKey)
-        self.day = day ?? self.day
+        // The page on screen becomes the one for this day in the new view.
+        anchor = (day ?? self.day, page)
+        self.day = anchor.day
     }
 
-    public func move(_ direction: Int) {
-        day = switch mode {
-        case .day: day + direction
-        case .threeDays: day + 3 * direction
-        case .month: day.adding(months: direction)
-        case .week, .agenda, .summary: day + 7 * direction
+    public func move(_ direction: Int) { select(page: page + direction) }
+
+    public func select(page: Int) {
+        guard page != self.page, Self.pages.contains(page) else { return }
+        self.page = page
+        day = day(at: page)
+    }
+
+    /// Goes to the page with `day` if it's the next or the previous one; if not, the page on screen becomes it.
+    public func go(to day: Day) {
+        let away: Int? = switch mode {
+        case .summary: 0
+        case .month: (day.year * 12 + day.month) - (self.day.year * 12 + self.day.month)
+        case .week: (day.monday.number - self.day.monday.number) / 7
+        case .day, .threeDays, .agenda: (day.number - self.day.number).isMultiple(of: step) ? (day.number - self.day.number) / step : nil
+        }
+        if let away, abs(away) == 1, Self.pages.contains(page + away) { page += away }
+        anchor = (day, page)
+        self.day = day
+    }
+
+    /// The day a page is opened on: the same weekday, or day of the month.
+    public func day(at page: Int) -> Day {
+        let away = page - anchor.page
+        return switch mode {
+        case .summary: anchor.day
+        case .month: anchor.day.adding(months: away)
+        case .day, .threeDays, .week, .agenda: anchor.day + away * step
         }
     }
+
+    private var step: Int { mode == .day ? 1 : mode == .threeDays ? 3 : 7 }
 
     // --- What's on screen ---
 
     /// The days of a grid.
-    public var days: [Day] {
+    public var days: [Day] { days(from: day) }
+
+    public func days(from day: Day) -> [Day] {
         switch mode {
         case .day: [day]
         case .threeDays: (0..<3).map { day + $0 }
@@ -163,7 +201,9 @@ public final class CalendarModel {
     }
 
     /// The week from `day`, one day after the other.
-    public var agenda: [Group] {
+    public var agenda: [Group] { agenda(from: day) }
+
+    public func agenda(from day: Day) -> [Group] {
         let last = day + (Self.agendaDays - 1)
         let near = visible.filter { $0.overlaps(day, last) }
         return (0..<Self.agendaDays).map { day + $0 }.compactMap { day in
@@ -188,6 +228,7 @@ public final class CalendarModel {
     // --- Constants ---
 
     public nonisolated static let agendaDays = 7
+    public nonisolated static let pages = 0...2000
     private static let modeKey = "calendar_mode"
     private static let hiddenKey = "calendar_hidden_kinds"
     // A course's calendar is called "FI2002-1 Electromagnetismo".

@@ -40,7 +40,7 @@ private struct CalendarContent: View {
         .task(id: app.sessions) { await calendar.appear() }
         .sheet(item: $shown) { EventSheet(event: $0, isPersonal: calendar.isPersonal, name: kindName($0.kind)) }
         .sheet(isPresented: $isPicking) {
-            DatePicker("", selection: Binding(get: { calendar.day.start(in: .current).addingTimeInterval(12 * 3600) }, set: { calendar.day = Day($0, in: .current); isPicking = false }), displayedComponents: .date)
+            DatePicker("", selection: Binding(get: { calendar.day.start(in: .current).addingTimeInterval(12 * 3600) }, set: { calendar.go(to: Day($0, in: .current)); isPicking = false }), displayedComponents: .date)
                 .datePickerStyle(.graphical).padding().presentationDetents([.medium])
         }
     }
@@ -81,7 +81,7 @@ private struct CalendarContent: View {
             if calendar.mode == .summary { Text(title).font(.headline).padding(.leading, 16); Spacer() } else {
                 Button { calendar.move(-1) } label: { Image(systemName: "chevron.left").tappable() }.accessibilityLabel(tr("calendar_previous"))
                 Button { isPicking = true } label: { Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle()) }
-                Button(tr("calendar_today")) { calendar.day = .today() }.font(.subheadline.weight(.semibold)).foregroundStyle(Color(palette.accentText)).tappable()
+                Button(tr("calendar_today")) { calendar.go(to: .today()) }.font(.subheadline.weight(.semibold)).foregroundStyle(Color(palette.accentText)).tappable()
                 Button { calendar.move(1) } label: { Image(systemName: "chevron.right").tappable() }.accessibilityLabel(tr("calendar_next"))
             }
         }
@@ -116,13 +116,18 @@ private struct CalendarContent: View {
     @ViewBuilder private var content: some View {
         if let failure = calendar.failure { FailureView(message: failure) { Task { await calendar.refresh() } } } else if !calendar.isLoaded { Color.clear } else {
             let colors = EventColors(palette, byCourse: calendar.isPersonal)
-            switch calendar.mode {
-            case .day, .threeDays, .week:
-                TimeGrid(days: calendar.days, events: calendar.visible, colors: colors, isPersonal: calendar.isPersonal, open: { shown = $0 }, openDay: { calendar.show(.day, $0) }, move: calendar.move)
-            case .month: MonthGrid(month: calendar.day.firstOfMonth, events: calendar.visible, colors: colors, isPersonal: calendar.isPersonal, openDay: { calendar.show(.day, $0) }, move: calendar.move)
-            case .agenda: list(calendar.agenda, colors)
-            case .summary: list(calendar.summary(), colors)
+            if calendar.mode == .summary { list(calendar.summary(), colors) } else {
+                Pages(calendar: calendar) { day in page(day, colors) }
             }
+        }
+    }
+
+    @ViewBuilder private func page(_ day: Day, _ colors: EventColors) -> some View {
+        switch calendar.mode {
+        case .day, .threeDays, .week:
+            TimeGrid(days: calendar.days(from: day), events: calendar.visible, colors: colors, isPersonal: calendar.isPersonal, open: { shown = $0 }, openDay: { calendar.show(.day, $0) })
+        case .month: MonthGrid(month: day.firstOfMonth, events: calendar.visible, colors: colors, isPersonal: calendar.isPersonal, openDay: { calendar.show(.day, $0) })
+        case .agenda, .summary: list(calendar.agenda(from: day), colors)
         }
     }
 
@@ -212,15 +217,34 @@ private struct EventSheet: View {
     }
 }
 
-/// Moves on when swiped sideways, leaving the scrolling alone.
-private struct Swipe: ViewModifier {
-    let move: (Int) -> Void
+/// The periods side by side, following the finger from one to the next.
+private struct Pages<Period: View>: View {
+    let calendar: CalendarModel
+    @ViewBuilder let period: (Day) -> Period
+    @State private var shown: Int?
 
-    func body(content: Content) -> some View {
-        content.simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
-            let x = drag.translation.width, y = drag.translation.height
-            if abs(x) > 60 && abs(x) > abs(y) * 1.5 { move(x < 0 ? 1 : -1) }
-        })
+    init(calendar: CalendarModel, @ViewBuilder period: @escaping (Day) -> Period) {
+        self.calendar = calendar
+        self.period = period
+        _shown = State(initialValue: calendar.page)
+    }
+
+    var body: some View {
+        GeometryReader { room in
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 0) {
+                    ForEach(CalendarModel.pages, id: \.self) { page in
+                        period(calendar.day(at: page)).frame(width: room.size.width, height: room.size.height).clipped()
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollIndicators(.hidden)
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $shown)
+        }
+        .onChange(of: shown) { if let shown { calendar.select(page: shown) } }
+        .onChange(of: calendar.page) { if shown != calendar.page { withAnimation { shown = calendar.page } } }
     }
 }
 
@@ -232,7 +256,6 @@ private struct TimeGrid: View {
     let isPersonal: Bool
     let open: (CalendarEvent) -> Void
     let openDay: (Day) -> Void
-    let move: (Int) -> Void
     @Environment(\.palette) private var palette
 
     private static let gutter: CGFloat = 28
@@ -262,7 +285,6 @@ private struct TimeGrid: View {
                     .scrollBounceBehavior(.basedOnSize)
             }
         }
-        .modifier(Swipe(move: move))
     }
 
     /// Weekends without anything on them take less room.
@@ -361,7 +383,6 @@ private struct MonthGrid: View {
     let colors: EventColors
     let isPersonal: Bool
     let openDay: (Day) -> Void
-    let move: (Int) -> Void
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -386,7 +407,6 @@ private struct MonthGrid: View {
                 }
             }
         }
-        .modifier(Swipe(move: move))
     }
 
     private func cell(_ day: Day, _ events: [CalendarEvent], isToday: Bool) -> some View {
