@@ -57,6 +57,5 @@ with files; the QR scanner; changing the icon with the theme.
 
 ## Differences from Android
 
-- Logos of services are shown as letters and colors.
 - Two theme colors are low in contrast, copied from Android as they are: white on
   Ralsei light's rose (about 2.0:1) and UCursos+ light's accent text (2.2:1).

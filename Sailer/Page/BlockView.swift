@@ -160,21 +160,6 @@ private struct UnreadDot: View {
     var body: some View { Circle().fill(Color(palette.accentText)).frame(width: 8, height: 8).accessibilityHidden(true) }
 }
 
-private extension Brand {
-    /// iOS has no symbols of others' brands; their colour and initial tell them apart.
-    var mark: (text: String?, tint: Tint) {
-        switch self {
-        case .link: (nil, Tint(0x808080))
-        case .whatsapp: ("W", Tint(0x1FA855))
-        case .telegram: ("T", Tint(0x2394D2))
-        case .instagram: ("I", Tint(0xD62976))
-        case .x: ("X", Tint(0x606060))
-        case .facebook: ("f", Tint(0x1877F2))
-        case .linkedin: ("in", Tint(0x0A66C2))
-        }
-    }
-}
-
 // --- Rows ---
 
 private struct FoldRow: View {
@@ -262,12 +247,10 @@ private struct ItemRow: View {
     // Whose it is tells more than what kind of thing it is, except where kinds are mixed.
     @ViewBuilder private var picture: some View {
         if let brand = item.brand {
-            let mark = brand.mark
-            ZStack {
-                Circle().fill(Color(mark.tint).opacity(0.18))
-                if let text = mark.text { Text(text).font(.headline).foregroundStyle(Color(mark.tint)) } else { Image(systemName: "link").foregroundStyle(Color(palette.accentText)) }
+            Group {
+                if brand == .link { Image(systemName: "link").font(.title3) } else { Image("brand-" + brand.rawValue).renderingMode(.template).resizable().scaledToFit().frame(width: 24, height: 24) }
             }
-            .frame(width: 40, height: 40).accessibilityHidden(true)
+            .foregroundStyle(Color(palette.accentText)).frame(width: 40, height: 40).accessibilityHidden(true)
         } else if let icon = item.icon {
             // A role on its own is a plain face: it needs less room than a logo.
             let isRole = icon.contains("/cargos/")

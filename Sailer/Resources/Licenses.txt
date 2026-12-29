@@ -1,4 +1,4 @@
-Sailer uses these open-source libraries.
+Sailer uses these open-source libraries and icons.
 
 
 SwiftSoup
@@ -46,3 +46,10 @@ freely, subject to the following restrictions:
 2. Altered source versions must be plainly marked as such, and must not be
    misrepresented as being the original software.
 3. This notice may not be removed or altered from any source distribution.
+
+
+Font Awesome Free 6.7.2
+
+The logos of WhatsApp, Telegram, Instagram, X, Facebook and LinkedIn, by
+@fontawesome (https://fontawesome.com). Copyright 2024 Fonticons, Inc.
+Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
