@@ -6,7 +6,7 @@
 
 An iPhone and iPad app for [U-Cursos](https://www.u-cursos.cl), Universidad de
 Chile's course platform: the iOS version of
-[Sailer for Android](https://github.com/svandich/sailer). It shows the site's
+[Sailer for Android](https://github.com/svandich/sailer-android). It shows the site's
 sections as native screens; what has none opens in the real site.
 
 **Status:** written, not yet run. The part that reads the site is built and
