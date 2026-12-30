@@ -10,6 +10,17 @@ public enum SiteScripts {
     /// Before anything else in the page: what the others post their results to.
     public static let bridge = "window.sailerBridge = { postMessage: function(text) { window.webkit.messageHandlers.\(handler).postMessage(text); } };"
 
+    /// Keeps the site from taking Sailer for its own app. Its pages do as soon as
+    /// there's any message handler (`window.webkit.messageHandlers`, which can't be
+    /// hidden): they make a `UcursosMobile` that posts to handlers Sailer doesn't
+    /// have, and the error stops the rest of the page's start, the form to sign in
+    /// included. Without that object they behave as in a browser.
+    public static let notTheirApp = #"""
+        try {
+            Object.defineProperty(window, 'UcursosMobile', { configurable: true, get: function() {}, set: function() {} });
+        } catch (e) {}
+        """#
+
     /// Reads `#menu` and posts it as JSON, for `SiteMenu`. Icon-font glyphs (a
     /// `::before` with the site's Font Awesome) are drawn onto a canvas by the
     /// page, which already has that font.

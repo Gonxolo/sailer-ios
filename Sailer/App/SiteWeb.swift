@@ -42,7 +42,7 @@ final class SiteWeb: NSObject {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.allowsInlineMediaPlayback = true
-        var scripts = [SiteScripts.bridge, SiteScripts.hideChrome]
+        var scripts = [SiteScripts.bridge, SiteScripts.notTheirApp, SiteScripts.hideChrome]
         if !allowsPresence { scripts.append(SiteScripts.noPresence) }
         // Only in the site's own pages: the sign-in is another's.
         let source = "if (/(^|\\.)u-cursos\\.cl$/.test(location.hostname)) {\n" + scripts.joined(separator: "\n") + "\n}"
