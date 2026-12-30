@@ -128,7 +128,8 @@ struct DrawerView: View {
 
     private var content: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
+            // Not a lazy one: it leaves the rows of every list but the first undrawn.
+            VStack(alignment: .leading, spacing: 0) {
                 header
                 appRow("nav_home", "house") { app.show(SiteRoutes.home) }
                 if let schedule = app.menu?.user?.schedule { appRow("nav_schedule", "calendar") { app.show(schedule) } }
@@ -152,6 +153,8 @@ struct DrawerView: View {
             .padding(.bottom, 24)
         }
         .refreshable { await app.refreshMenu() }
+        // So that what scrolls doesn't run into the clock, white as on the header.
+        .overlay(alignment: .top) { Color.clear.frame(height: 0).background(Color(palette.toolbar), ignoresSafeAreaEdges: .top) }
     }
 
     private var line: some View { Color(palette.divider).frame(height: 1).padding(.vertical, 8) }
