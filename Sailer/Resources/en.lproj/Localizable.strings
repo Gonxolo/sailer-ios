@@ -191,5 +191,15 @@
 "form_reply_to" = "Reply to %1$@";
 "form_people_one" = "%1$d person";
 "form_people_other" = "%1$d people";
+"report_title" = "Report a problem";
+"report_intro" = "Tell us what went wrong or what you expected to see.";
+"report_comment" = "What happened? (optional)";
+"report_page" = "Attach the page's code (HTML)";
+"report_screen" = "Attach the screenshot";
+"report_notice" = "A mail to %1$@ will open: nothing is sent until you send it there. The attachments may include your data or other people's, such as names, grades and messages.";
+"report_send" = "Continue in your mail";
+"crash_intro" = "Something went wrong and Sailer had to close. If you send us this report, we can fix it.";
+"crash_unseen" = "Sailer closed because of an error last time.";
+"crash_report" = "Report";
 "cancel" = "Cancel";
 "ok" = "OK";

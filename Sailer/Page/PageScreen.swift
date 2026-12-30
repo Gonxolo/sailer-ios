@@ -65,11 +65,16 @@ struct PageScreen: View {
                     Section {
                         Button { Task { await page.reload() } } label: { Label(tr("calendar_reload"), systemImage: "arrow.clockwise") }.disabled(page.hasChanges)
                         Button { app.openWeb(loaded.url) } label: { Label(tr("calendar_open_web"), systemImage: "safari") }
+                        reportButton
                     }
                 } label: { Image(systemName: "ellipsis.circle") }
+            } else if page.failure != nil {
+                Menu { reportButton } label: { Image(systemName: "ellipsis.circle") }
             }
         }
     }
+
+    private var reportButton: some View { ReportButton { (page.source?.url ?? page.url, page.source?.html) } }
 
     @ViewBuilder private var mainButton: some View {
         if let link = page.mainAction, page.roster?.isChanged != true {

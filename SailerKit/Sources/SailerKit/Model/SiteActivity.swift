@@ -8,9 +8,13 @@ public final class SiteActivity {
     public private(set) var changes = 0
     public private(set) var openings = Openings()
 
+    /// Hears of every page that's loaded, before it's read.
+    @ObservationIgnored public var onPage: ((SiteClient.Page) -> Void)?
+
     public init() {}
 
     public func saved() { changes += 1 }
+    func loaded(_ page: SiteClient.Page) { onPage?(page) }
     public func opened(_ url: String) { openings.add(url) }
 }
 

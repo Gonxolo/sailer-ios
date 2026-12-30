@@ -55,6 +55,7 @@ private struct CalendarContent: View {
                 Button { Task { await calendar.refresh() } } label: { Label(tr("calendar_reload"), systemImage: "arrow.clockwise") }
                 Button { app.openWeb(calendar.webURL) } label: { Label(tr("calendar_open_web"), systemImage: "safari") }
                 ForEach(calendar.extraTabs, id: \.url) { tab in Button(tab.label) { app.openWeb(tab.url) } }
+                ReportButton { (calendar.webURL, calendar.source?.html) }
             } label: { Image(systemName: "ellipsis.circle") }
         }
     }

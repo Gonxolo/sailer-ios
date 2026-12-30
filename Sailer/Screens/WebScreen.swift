@@ -22,6 +22,7 @@ struct WebScreen: View {
                     ForEach(Array((web.place?.actions ?? []).enumerated()), id: \.offset) { _, it in Button(it.label) { app.open(it.url) } }
                     if web.canGoBack { Button { web.webView.goBack() } label: { Label(tr("scanner_back"), systemImage: "chevron.left") } }
                     Button { web.reload() } label: { Label(tr("calendar_reload"), systemImage: "arrow.clockwise") }
+                    ReportButton { (web.webView.url?.absoluteString ?? url, await SiteWeb.evaluate(SiteScripts.source, in: web.webView)) }
                 } label: { Image(systemName: "ellipsis.circle") }
             }
         }

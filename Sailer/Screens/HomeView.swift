@@ -25,6 +25,7 @@ struct HomeView: View {
             .overlay(alignment: .bottom) { ToastView().environment(app) }
         }
         .sheet(item: Binding(get: { app.download.map(DownloadedFile.init) }, set: { app.download = $0?.url })) { FilePreview(url: $0.url).ignoresSafeArea() }
+        .sheet(item: $app.report) { ReportView(report: $0) }
     }
 
     @ViewBuilder private var root: some View {
@@ -32,7 +33,11 @@ struct HomeView: View {
         case .loading: LoadingView().toolbar { menuButton }.sailerBar(palette).navigationTitle("Sailer")
         case .offline:
             FailureView(title: tr("offline_title"), message: tr("offline_message")) { app.goHome() }
-                .toolbar { menuButton }.sailerBar(palette).navigationTitle("Sailer")
+                .toolbar {
+                    menuButton
+                    ToolbarItem(placement: .topBarTrailing) { Menu { ReportButton() } label: { Image(systemName: "ellipsis.circle") } }
+                }
+                .sailerBar(palette).navigationTitle("Sailer")
         case .page(let page): PageScreen(page: page).id(ObjectIdentifier(page)).toolbar { menuButton }
         case .web(let url): WebScreen(url: url).id(url).toolbar { menuButton }
         }

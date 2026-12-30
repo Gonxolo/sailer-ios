@@ -34,6 +34,8 @@ public final class PageModel {
 
     public private(set) var url: String
     public private(set) var page: SitePage?
+    /// The page as the site sent it, for a bug report.
+    @ObservationIgnored public private(set) var source: SiteClient.Page?
     public private(set) var rows: [Row] = []
     public private(set) var isLoading = false
     /// Whether there's more of a long list to be asked for.
@@ -124,6 +126,7 @@ public final class PageModel {
         (failure, isWaitingForSession) = (nil, false)
         isLoading = true
         if !isSame {
+            source = nil
             (page, form, roster, blocks, next, posterPage) = (nil, nil, nil, [], nil, -1)
             filter = ""
             position = nil
@@ -147,6 +150,8 @@ public final class PageModel {
         do {
             let loaded = try await client.page(url, post: post, isMultipart: false)
             try Task.checkCancellation()
+            source = loaded
+            activity.loaded(loaded)
             if CalendarAddress(loaded.url) != nil || !SiteRoutes.isNative(loaded.url) { host?.page(self, isNotNative: loaded.url); return }
             let parsed = try await Self.parse(loaded)
             let forms = parsed.blocks.compactMap(\.form)

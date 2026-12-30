@@ -201,6 +201,15 @@ public enum SiteScripts {
         })();
         """#
 
+    /// The page as it is by now, for a bug report, without what's typed in a password field.
+    public static let source = #"""
+        (function() {
+            var page = document.documentElement.cloneNode(true);
+            page.querySelectorAll('input[type=password]').forEach(function(i) { i.removeAttribute('value'); });
+            return page.outerHTML;
+        })();
+        """#
+
     /// Whether the page offers a way to log in and none to log out. An expired
     /// session doesn't always redirect to /login: the site's root just shows the
     /// public frontpage.

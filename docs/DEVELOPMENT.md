@@ -30,6 +30,15 @@ reference, and its `docs/DEVELOPMENT.md` explains the site's quirks.
 The session belongs to a hidden `WKWebView`, which signs in with the site's own
 form; `SiteClient` borrows its cookies.
 
+## Bug reports
+
+"Reportar un problema", in each screen's menu, makes a `BugReport`: the page as the
+site sent it, a picture of the screen and the user's comment. `ReportView` leaves it
+in a mail to `dev.sailer@erz.cl`; nothing is sent until the user does. iOS doesn't let
+an app act on its own crash: MetricKit tells of it the next time it's opened, and then
+the report is offered, with the last page that was loaded (kept in the caches, and
+deleted on signing out) and without a picture.
+
 ## Trying it with a real account
 
 Use the scheme **Sailer (sólo lectura)**. Its native pages can't send anything but
@@ -62,7 +71,8 @@ Written on Linux, without Xcode:
 To try first, as they depend most on how iOS behaves: signing in and recovering
 an expired session; swiping back from a page; long forum threads; sending a form
 with files; the QR scanner; "Abrir en Sailer" from Safari and WhatsApp, with the
-app closed, open and signed out; changing the icon with the theme.
+app closed, open and signed out; reporting a problem, with and without an account in
+Mail, and after a crash (MetricKit has never been seen delivering one here); changing the icon with the theme.
 
 ## Differences from Android
 

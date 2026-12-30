@@ -58,6 +58,9 @@ final class AppModel {
     private(set) var isCheckShown = false
     /// A file downloaded, to be seen or sent somewhere.
     var download: URL?
+    /// A bug report to be reviewed and sent.
+    var report: BugReport?
+    @ObservationIgnored let crashes = CrashListener()
 
     private(set) var menu: SiteMenu?
     private(set) var groupIcons: [String: String]
@@ -89,6 +92,7 @@ final class AppModel {
         web.onMessage = { [weak self] in self?.receive($0) }
         web.onCheck = { [weak self] in self?.isCheckShown = $0 }
         ImageStore.shared.session = web
+        watchForCrashes()
     }
 
     // --- The session ---
@@ -162,6 +166,7 @@ final class AppModel {
         try? FileManager.default.removeItem(at: Self.menuFile)
         try? FileManager.default.removeItem(at: Self.calendars)
         Downloads.clear()
+        forgetPages()
         ImageStore.shared.clear()
         await web.signOut(link)
         withAnimation { phase = .login(isExpired: false) }

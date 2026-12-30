@@ -32,6 +32,9 @@ public final class CalendarModel {
     @ObservationIgnored private var asked: Set<Day> = []
     @ObservationIgnored private var changesSeen: Int?
 
+    /// The last month page as the site sent it, for a bug report.
+    @ObservationIgnored public private(set) var source: SiteClient.Page?
+
     private let client: SiteRequests
     private let activity: SiteActivity
     private let cache: URL
@@ -107,7 +110,10 @@ public final class CalendarModel {
         for month in Set(around.map(\.firstOfMonth)) where asked.insert(month).inserted {
             if months[month] == nil, let kept = try? Data(contentsOf: file("\(month).json")) { months[month] = try? JSONDecoder().decode(CalendarMonth.self, from: kept) }
             Task {
-                guard let html = try? await client.page(base + "mes?fecha=\(month)").html, let page = CalendarMonth(html, base: base) else { return }
+                guard let loaded = try? await client.page(base + "mes?fecha=\(month)") else { return }
+                source = loaded
+                activity.loaded(loaded)
+                guard let page = CalendarMonth(loaded.html, base: base) else { return }
                 months[month] = page
                 if let kept = try? JSONEncoder().encode(page) { write(kept, "\(month).json") }
             }
