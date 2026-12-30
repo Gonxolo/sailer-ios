@@ -259,6 +259,8 @@ public enum SiteScripts {
             if (!userField) return false;
             setValue(userField, \#(JSON.write(username)));
             setValue(passwordField, \#(JSON.write(password)));
+            // Gone if the site answers with the form again.
+            window.sailerSubmitted = true;
             var submitBtn = form.querySelector('button[type=submit], input[type=submit]');
             if (submitBtn) { submitBtn.click(); }
             else if (form.requestSubmit) { form.requestSubmit(); }
@@ -267,6 +269,17 @@ public enum SiteScripts {
         })();
         """#
     }
+
+    /// How the sign-in goes after `fillAndSubmit`: `gone` (no form left: it worked),
+    /// `check` (held until Cloudflare's bot check passes, which may want a tap),
+    /// `blocked` (the check failed) or `sent`. The names are the university's page's own.
+    public static let signInState = #"""
+        (function() {
+            if (!document.querySelector('input[type=password]')) return 'gone';
+            if (!window.sailerSubmitted || typeof turnstileToken === 'undefined' || turnstileToken) return 'sent';
+            return window.turnstilePendingSubmit ? 'check' : 'blocked';
+        })();
+        """#
 
     // --- The site's preferences ---
 

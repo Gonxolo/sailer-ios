@@ -6,13 +6,19 @@ import WebKit
 /// never seen: `SiteClient` asks for the pages with its cookies.
 @MainActor
 final class SiteWeb: NSObject {
-    enum SignIn { case success, wrongPassword, network, unexpected }
+    enum SignIn { case success, wrongPassword, network, unexpected
+        /// The sign-in page's check against bots didn't pass.
+        case blocked
+    }
     enum Entrance { case ready(String), offline, signIn(isExpired: Bool) }
 
     let webView: WKWebView
     /// The site's menu, as `SiteScripts.readMenu` posts it, or why there isn't one.
     var onMessage: ((String) -> Void)?
+    /// Whether the user has to see the page, to pass its check against bots.
+    var onCheck: ((Bool) -> Void)?
 
+    private var isCheckCancelled = false
     private var agent: String?
     private var isPrepared = false
     private var arrival: CheckedContinuation<Bool, Never>?
@@ -101,13 +107,17 @@ final class SiteWeb: NSObject {
         arrival = nil
     }
 
+    /// Before the first page, whether that's the site or the sign-in.
+    private func prepare() async {
+        if isPrepared { return }
+        await Self.keepTrackersOut(of: webView)
+        agent = await Self.evaluate("navigator.userAgent", in: webView)
+        isPrepared = true
+    }
+
     /// Opens the site, signing in again with what's saved if the session ended.
     func enter() async -> Entrance {
-        if !isPrepared {
-            await Self.keepTrackersOut(of: webView)
-            agent = await Self.evaluate("navigator.userAgent", in: webView)
-            isPrepared = true
-        }
+        await prepare()
         asked = []
         await setThemeCookie()
         var wait = 1.5
@@ -125,7 +135,7 @@ final class SiteWeb: NSObject {
             switch await signIn(saved.username, saved.password) {
             case .success: await setThemeCookie()
             case .network: if attempt == Self.attempts - 1 { return .offline }
-            case .wrongPassword, .unexpected: return .signIn(isExpired: true)
+            case .wrongPassword, .unexpected, .blocked: return .signIn(isExpired: true)
             }
         }
         return .offline
@@ -141,7 +151,7 @@ final class SiteWeb: NSObject {
     /// Through the site's own form: the password goes nowhere else. `onSubmitted`
     /// is called once the site has it and only its answer is missing.
     func signIn(_ username: String, _ password: String, onSubmitted: () -> Void = {}) async -> SignIn {
-        if !isPrepared { await Self.keepTrackersOut(of: webView); isPrepared = true }
+        await prepare()
         // From a clean slate, so that half a session can't get in the way.
         await forgetSession()
         guard await load(SiteRoutes.home + "login") else { return .network }
@@ -162,17 +172,41 @@ final class SiteWeb: NSObject {
 
         // The form going away is the sign that it worked: it may be sent by a
         // script, and lead to any address.
-        let end = Date().addingTimeInterval(Self.patience)
+        var end = Date().addingTimeInterval(Self.patience)
+        let checkLimit = Date().addingTimeInterval(Self.checkPatience)
+        var isChecking = false
+        isCheckCancelled = false
+        defer { if isChecking { onCheck?(false) } }
         while Date() < end {
             if hasFailed { return .network }
-            if await isTrue(SiteScripts.hasPasswordField) == false {
+            if isCheckCancelled { return .blocked }
+            switch await Self.evaluate(SiteScripts.signInState, in: webView) {
+            case "gone":
                 try? await Task.sleep(for: .milliseconds(800))
                 return hasFailed ? .network : .success
+            case "blocked": return .blocked
+            case "check":
+                // It usually passes on its own; if not, it wants the user.
+                if !isChecking, Date() > checkLimit {
+                    isChecking = true
+                    end = Date().addingTimeInterval(Self.userPatience)
+                    onCheck?(true)
+                }
+            case "sent":
+                // Passed: only now does the site have the password.
+                if isChecking {
+                    isChecking = false
+                    end = Date().addingTimeInterval(Self.patience)
+                    onCheck?(false)
+                }
+            default: break
             }
             try? await Task.sleep(for: .milliseconds(500))
         }
-        return .wrongPassword
+        return isChecking ? .blocked : .wrongPassword
     }
+
+    func cancelCheck() { isCheckCancelled = true }
 
     private func wait(for condition: () async -> Bool) async {
         let end = Date().addingTimeInterval(Self.patience)
@@ -239,6 +273,9 @@ final class SiteWeb: NSObject {
     }
 
     private static let patience = 20.0
+    /// For the check against bots to pass on its own, and for the user to do it.
+    private static let checkPatience = 5.0
+    private static let userPatience = 120.0
     private static let attempts = 3
 }
 

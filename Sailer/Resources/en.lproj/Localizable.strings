@@ -15,6 +15,8 @@
 "error_invalid_credentials" = "Wrong username or password";
 "error_network" = "Couldn't connect. Check your connection and try again";
 "error_unknown" = "Something went wrong while signing in. Try again";
+"error_bot_check" = "The security check on the University's page wasn't completed. Try again";
+"bot_check_title" = "Complete the security check";
 "session_expired_message" = "Your session expired or the saved password is no longer valid. Sign in again";
 "credentials_storage_notice" = "Your username and password are stored encrypted on this device, so signing in can be retried automatically if the network fails or your session expires.";
 "loading_message" = "Sailing to U-Cursos…";

@@ -54,6 +54,8 @@ final class AppModel {
     var cover: Cover?
     var isMenuOpen = false
     var toast: Toast?
+    /// The sign-in page is on screen, for its check against bots.
+    private(set) var isCheckShown = false
     /// A file downloaded, to be seen or sent somewhere.
     var download: URL?
 
@@ -85,6 +87,7 @@ final class AppModel {
         // Until the site tells otherwise, the one seen last time.
         menu = saved == nil ? nil : (try? String(contentsOf: Self.menuFile, encoding: .utf8)).flatMap(SiteMenu.init)
         web.onMessage = { [weak self] in self?.receive($0) }
+        web.onCheck = { [weak self] in self?.isCheckShown = $0 }
         ImageStore.shared.session = web
     }
 

@@ -15,6 +15,8 @@
 "error_invalid_credentials" = "Usuario o contraseña incorrectos";
 "error_network" = "No se pudo conectar. Verifica tu conexión e intenta de nuevo";
 "error_unknown" = "Ocurrió un problema al iniciar sesión. Intenta de nuevo";
+"error_bot_check" = "No se completó la verificación de seguridad de la página de la Universidad. Intenta de nuevo";
+"bot_check_title" = "Completa la verificación de seguridad";
 "session_expired_message" = "Tu sesión expiró o la contraseña guardada ya no es válida. Vuelve a iniciar sesión";
 "credentials_storage_notice" = "Tu usuario y contraseña se guardan cifrados en este dispositivo, para poder reintentar el inicio de sesión automáticamente si la red falla o tu sesión expira.";
 "loading_message" = "Navegando hacia U-Cursos…";

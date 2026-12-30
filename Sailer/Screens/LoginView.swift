@@ -118,6 +118,7 @@ struct LoginView: View {
             case .wrongPassword: fail("error_invalid_credentials")
             case .network: fail("error_network")
             case .unexpected: fail("error_unknown")
+            case .blocked: fail("error_bot_check")
             }
         }
     }
